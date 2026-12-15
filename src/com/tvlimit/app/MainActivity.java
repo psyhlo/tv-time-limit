@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
 
     public static final String EXTRA_BYPASS_PIN = "extra_bypass_pin";
     public static volatile boolean isSettingsOpen = false;
+    public static volatile boolean pendingBypassFromLock = false;
 
     private SchedulePrefs prefs;
     private boolean pinVerified = false;
@@ -58,7 +59,8 @@ public class MainActivity extends Activity {
         rootFrame.setBackgroundColor(Color.parseColor("#0F172A"));
         setContentView(rootFrame);
 
-        boolean fromLockVerified = getIntent().getBooleanExtra(EXTRA_BYPASS_PIN, false);
+        boolean fromLockVerified = pendingBypassFromLock || getIntent().getBooleanExtra(EXTRA_BYPASS_PIN, false);
+        pendingBypassFromLock = false;
         if (fromLockVerified) {
             pinVerified = true;
             isSettingsOpen = true;
@@ -73,7 +75,8 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        boolean fromLockVerified = intent != null && intent.getBooleanExtra(EXTRA_BYPASS_PIN, false);
+        boolean fromLockVerified = pendingBypassFromLock || (intent != null && intent.getBooleanExtra(EXTRA_BYPASS_PIN, false));
+        pendingBypassFromLock = false;
         if (fromLockVerified) {
             pinVerified = true;
             isSettingsOpen = true;

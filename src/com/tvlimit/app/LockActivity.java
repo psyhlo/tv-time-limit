@@ -80,7 +80,8 @@ public class LockActivity extends Activity {
             @Override
             public void onOpenSettings() {
                 testMode = false;
-                notifyServiceRefresh();
+                MainActivity.isSettingsOpen = true;
+                MainActivity.pendingBypassFromLock = true;
                 Intent i = new Intent(LockActivity.this, MainActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 i.putExtra(MainActivity.EXTRA_BYPASS_PIN, true);
