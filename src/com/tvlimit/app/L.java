@@ -23,9 +23,17 @@ public final class L {
         return isBg() ? bg : en;
     }
 
+    public static String t(boolean bg, String bgText, String enText) {
+        return bg ? bgText : enText;
+    }
+
     public static String dayName(int index) {
+        return dayName(isBg(), index);
+    }
+
+    public static String dayName(boolean bg, int index) {
         if (index < 0 || index > 6) return "";
-        return isBg() ? DAYS_BG[index] : DAYS_EN[index];
+        return bg ? DAYS_BG[index] : DAYS_EN[index];
     }
 
     public static String[] dayNames() {

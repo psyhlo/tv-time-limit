@@ -215,7 +215,11 @@ public class SchedulePrefs {
     }
 
     public static String formatRangesList(List<TimeRange> ranges) {
-        if (ranges == null || ranges.isEmpty()) return L.t("Забранено целия ден", "Blocked all day");
+        return formatRangesList(ranges, L.isBg());
+    }
+
+    public static String formatRangesList(List<TimeRange> ranges, boolean bg) {
+        if (ranges == null || ranges.isEmpty()) return L.t(bg, "Забранено целия ден", "Blocked all day");
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < ranges.size(); i++) {
             if (i > 0) sb.append(",  ");
@@ -339,12 +343,16 @@ public class SchedulePrefs {
     }
 
     public EvalResult evaluateNow() {
+        return evaluateNow(L.isBg());
+    }
+
+    public EvalResult evaluateNow(boolean bg) {
         EvalResult res = new EvalResult();
         res.remainingSeconds = Integer.MAX_VALUE;
 
         if (!isEnabled()) {
             res.locked = false;
-            res.reason = L.t("Ограничението е изключено", "Restriction is disabled");
+            res.reason = L.t(bg, "Ограничението е изключено", "Restriction is disabled");
             return res;
         }
 
@@ -354,7 +362,7 @@ public class SchedulePrefs {
             res.locked = false;
             res.isTempUnlock = true;
             res.remainingSeconds = (int) Math.min(Integer.MAX_VALUE, (tempUntil - nowMs) / 1000L);
-            res.reason = L.t("Временно отключен", "Temporarily unlocked");
+            res.reason = L.t(bg, "Временно отключен", "Temporarily unlocked");
             return res;
         }
 
@@ -366,8 +374,8 @@ public class SchedulePrefs {
 
         if (isForceLockedNow()) {
             res.locked = true;
-            res.reason = L.t("Телевизорът е заключен ръчно за днес", "TV manually locked for today");
-            res.nextUnlockText = findNextUnlockText(dayIdx, nowMin, true);
+            res.reason = L.t(bg, "Телевизорът е заключен ръчно за днес", "TV manually locked for today");
+            res.nextUnlockText = findNextUnlockText(dayIdx, nowMin, true, bg);
             res.remainingSeconds = 0;
             return res;
         }
@@ -412,28 +420,28 @@ public class SchedulePrefs {
         if (!inWindow) {
             res.locked = true;
             res.reason = todayRanges.isEmpty()
-                    ? L.t("Днес гледането не е разрешено", "TV usage is not allowed today")
-                    : L.t("Извън позволените часове (", "Outside allowed hours (") + formatRangesList(todayRanges) + ")";
-            res.nextUnlockText = findNextUnlockText(dayIdx, nowMin, dailyLimitHit);
+                    ? L.t(bg, "Днес гледането не е разрешено", "TV usage is not allowed today")
+                    : L.t(bg, "Извън позволените часове (", "Outside allowed hours (") + formatRangesList(todayRanges, bg) + ")";
+            res.nextUnlockText = findNextUnlockText(dayIdx, nowMin, dailyLimitHit, bg);
             res.remainingSeconds = 0;
             return res;
         }
 
         if (dailyLimitHit) {
             res.locked = true;
-            res.reason = L.t("Дневният лимит (", "Daily limit (") + formatDurationMin(limitMin) + L.t(") е изчерпан", ") reached");
-            res.nextUnlockText = findNextUnlockText(dayIdx, nowMin, true);
+            res.reason = L.t(bg, "Дневният лимит (", "Daily limit (") + formatDurationMin(limitMin, bg) + L.t(bg, ") е изчерпан", ") reached");
+            res.nextUnlockText = findNextUnlockText(dayIdx, nowMin, true, bg);
             res.remainingSeconds = 0;
             return res;
         }
 
         res.locked = false;
         res.remainingSeconds = Math.min(windowRemSec, dailyRemSec);
-        res.reason = L.t("Разрешено", "Allowed");
+        res.reason = L.t(bg, "Разрешено", "Allowed");
         return res;
     }
 
-    private String findNextUnlockText(int todayIdx, int nowMin, boolean skipToday) {
+    private String findNextUnlockText(int todayIdx, int nowMin, boolean skipToday, boolean bg) {
         if (!skipToday) {
             List<TimeRange> todayRanges = getRangesForDayIndex(todayIdx);
             int earliestToday = Integer.MAX_VALUE;
@@ -443,7 +451,7 @@ public class SchedulePrefs {
                 }
             }
             if (earliestToday != Integer.MAX_VALUE) {
-                return L.t("Днес в ", "Today at ") + formatMinutes(earliestToday);
+                return L.t(bg, "Днес в ", "Today at ") + formatMinutes(earliestToday);
             }
         }
         for (int offset = 1; offset <= 7; offset++) {
@@ -454,11 +462,11 @@ public class SchedulePrefs {
                 for (TimeRange r : ranges) {
                     if (r.startMin < earliest) earliest = r.startMin;
                 }
-                String dayLabel = (offset == 1) ? L.t("Утре", "Tomorrow") : L.dayName(d);
-                return dayLabel + L.t(" в ", " at ") + formatMinutes(earliest);
+                String dayLabel = (offset == 1) ? L.t(bg, "Утре", "Tomorrow") : L.dayName(bg, d);
+                return dayLabel + L.t(bg, " в ", " at ") + formatMinutes(earliest);
             }
         }
-        return L.t("Няма зададен следващ час", "No upcoming schedule set");
+        return L.t(bg, "Няма зададен следващ час", "No upcoming schedule set");
     }
 
     public static String formatMinutes(int totalMin) {
@@ -469,11 +477,15 @@ public class SchedulePrefs {
     }
 
     public static String formatDurationMin(int totalMin) {
+        return formatDurationMin(totalMin, L.isBg());
+    }
+
+    public static String formatDurationMin(int totalMin, boolean bg) {
         int h = totalMin / 60;
         int m = totalMin % 60;
-        if (h > 0 && m > 0) return h + L.t("ч ", "h ") + m + L.t("м", "m");
-        if (h > 0) return h + L.t("ч", "h");
-        return m + L.t(" мин", " min");
+        if (h > 0 && m > 0) return h + L.t(bg, "ч ", "h ") + m + L.t(bg, "м", "m");
+        if (h > 0) return h + L.t(bg, "ч", "h");
+        return m + L.t(bg, " мин", " min");
     }
 
     public static String formatUsedDuration(int totalSec) {

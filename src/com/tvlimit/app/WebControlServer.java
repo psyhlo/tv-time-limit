@@ -197,7 +197,7 @@ public class WebControlServer {
             }
 
             if ("GET".equals(method) && "/api/state".equals(path)) {
-                sendResponse(out, 200, "application/json; charset=utf-8", buildStateJson().toString(), null);
+                sendResponse(out, 200, "application/json; charset=utf-8", buildStateJson(isBg).toString(), null);
                 return;
             }
 
@@ -205,7 +205,7 @@ public class WebControlServer {
                 JSONObject req = new JSONObject(body.isEmpty() ? "{}" : body);
                 handleAction(req);
                 if (listener != null) listener.onStateChanged();
-                sendResponse(out, 200, "application/json; charset=utf-8", buildStateJson().toString(), null);
+                sendResponse(out, 200, "application/json; charset=utf-8", buildStateJson(isBg).toString(), null);
                 return;
             }
 
@@ -309,9 +309,9 @@ public class WebControlServer {
         }
     }
 
-    private JSONObject buildStateJson() throws Exception {
+    private JSONObject buildStateJson(boolean bg) throws Exception {
         JSONObject j = new JSONObject();
-        SchedulePrefs.EvalResult eval = prefs.evaluateNow();
+        SchedulePrefs.EvalResult eval = prefs.evaluateNow(bg);
         int todayIdx = SchedulePrefs.getDayIndex(Calendar.getInstance());
         j.put("ok", true);
         j.put("enabled", prefs.isEnabled());
@@ -323,7 +323,7 @@ public class WebControlServer {
         j.put("isForceLocked", prefs.isForceLockedNow());
         j.put("usedMin", prefs.getUsedSecondsToday() / 60);
         j.put("todayLimitMin", prefs.getLimitMinutesForDayIndex(todayIdx));
-        j.put("todayName", L.dayName(todayIdx));
+        j.put("todayName", L.dayName(bg, todayIdx));
         j.put("mode", prefs.getScheduleMode());
         j.put("dailyLimitEnabled", prefs.isDailyLimitEnabled());
         j.put("weekdayLimitMin", prefs.getWeekdayLimitMin());
