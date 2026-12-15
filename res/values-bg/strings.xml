@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Limit</string>
+    <string name="accessibility_desc">Защитава Настройките и деинсталирането на приложения с родителски PIN код.</string>
+</resources>
