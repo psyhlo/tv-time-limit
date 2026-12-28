@@ -155,6 +155,12 @@ public class WebControlServer {
 
             String sid = extractCookie(headers.get("cookie"), "tvlimit_sid");
             boolean authed = isSessionValid(sid);
+            if (!authed) {
+                String headerPin = headers.get("x-pin");
+                if (headerPin != null && headerPin.trim().equals(prefs.getPin())) {
+                    authed = true;
+                }
+            }
 
             String acceptLang = headers.get("accept-language");
             boolean isBg = (acceptLang != null && !acceptLang.isEmpty())
